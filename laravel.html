@@ -254,8 +254,8 @@
             <code data-copy-all="true">Route::get('/symlink', function() {<br>&nbsp;&nbsp; $targetDir = storage_path('app/public');<br>&nbsp;&nbsp; $linkDir = $_SERVER['DOCUMENT_ROOT'] . '/storage';<br>&nbsp;&nbsp; symlink($targetDir, $linkDir); <br>});</code>
             <p>Remove TXT file data to clear PowerShell history</p>
             <code>C:\Users\Core\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt</code>
-            <p>Remove WSL or Ubuntu terminal history</p>
-            <code>history -c && history -w</code>
+            <p>Remove unused dependencies</p>
+            <code>sudo apt autoremove -y && sudo apt autoclean && sudo apt clean && sudo journalctl --vacuum-time=1d && sudo find /var/log -type f \( -name "*.gz" -o -name "*.[0-9]" -o -name "*.old" \) -delete && sudo find /var/log -type f -name "*.log" -exec truncate -s 0 {} + && sudo rm -rf /var/crash/* ~/.cache/* /tmp/*</code>
         </div>
 
         <script>
