@@ -311,8 +311,24 @@ hostname -I
 ```
 
 ```powershell
-# 01. (Optional) Ensure mirrored networking is set if you need direct LAN IP access
-# Add-Content "$env:UserProfile\.wslconfig" "`n[wsl2]`nnetworkingMode=mirrored"
+# 01. Configure .wslconfig (only adds if not already present)
+$wslConfigPath = "$env:UserProfile\.wslconfig"
+$wslConfigContent = @"
+[wsl2]
+networkingMode=mirrored
+
+[experimental]
+bestEffortDnsParsing=true
+hostAddressLoopback=true
+sparseVhd=true
+
+[general]
+instanceIdleTimeout=-1
+"@
+
+if (-not (Test-Path $wslConfigPath) -or -not (Select-String -Path $wslConfigPath -Pattern "networkingMode=mirrored" -Quiet)) {
+    Add-Content -Path $wslConfigPath -Value $wslConfigContent
+}
 
 # 02. Shutdown WSL to apply config/network resets
 wsl --shutdown
@@ -331,7 +347,7 @@ if (-not (Get-NetFirewallRule -Name "WSL2-SSH" -ErrorAction SilentlyContinue)) {
 # 04. Start WSL back up so systemd brings up services
 wsl -d Ubuntu-26.04 --exec true
 
-# 04. Verification:
+# 05. Verification:
 Get-NetFirewallRule -Name "WSL2-SSH" | Select-Object Name, DisplayName, Enabled, Action
 ```
 
