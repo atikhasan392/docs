@@ -318,12 +318,21 @@ hostname -I
 wsl --shutdown
 
 # 03. Allow inbound TCP port 22 through Windows Firewall
+# [Option A] If Windows 'sudo' is ENABLED (run from a standard PowerShell window):
+if (-not (Get-NetFirewallRule -Name "WSL2-SSH" -ErrorAction SilentlyContinue)) {
+    sudo powershell -Command "New-NetFirewallRule -Name 'WSL2-SSH' -DisplayName 'WSL2 SSH Server' -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22"
+}
+
+# [Option B] If 'sudo' is NOT enabled (PowerShell MUST be opened via 'Run as Administrator'):
 if (-not (Get-NetFirewallRule -Name "WSL2-SSH" -ErrorAction SilentlyContinue)) {
     New-NetFirewallRule -Name "WSL2-SSH" -DisplayName "WSL2 SSH Server" -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22
 }
 
 # 04. Start WSL back up so systemd brings up services
 wsl -d Ubuntu-26.04 --exec true
+
+# 04. Verification:
+Get-NetFirewallRule -Name "WSL2-SSH" | Select-Object Name, DisplayName, Enabled, Action
 ```
 
 ```bash
