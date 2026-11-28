@@ -316,6 +316,7 @@ $wslConfigPath = "$env:UserProfile\.wslconfig"
 $wslConfigContent = @"
 [wsl2]
 networkingMode=mirrored
+guiApplications=false
 
 [experimental]
 bestEffortDnsParsing=true
