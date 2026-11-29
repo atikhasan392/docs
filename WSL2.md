@@ -393,10 +393,6 @@ unset HISTIGNORE
 
 # Custom Terminal Aliases
 alias cls='clear'
-
-# GitHub Personal Access Token (PAT)
-export GITHUB_TOKEN="<TOKEN_HERE>"
-export GH_TOKEN="$GITHUB_TOKEN"
 EOF
 
 source "$HOME/.bashrc"
@@ -408,8 +404,8 @@ source "$HOME/.bashrc"
 
 ```bash
 # 01. Set Your GitHub & GitLab Personal Access Tokens (Replace with your actual tokens)
-MY_GH_TOKEN="<GITHUB_TOKEN_HERE>"
-MY_GL_TOKEN="<GITLAB_TOKEN_HERE>"
+MY_GITHUB_TOKEN="<GITHUB_TOKEN_HERE>"
+MY_GITLAB_TOKEN="<GITLAB_TOKEN_HERE>"
 
 # Personal Access Tokens (PATs) directly on both GitHub and GitLab platforms:
 # GitHub: https://github.com/settings/tokens/new
@@ -420,11 +416,11 @@ MY_GL_TOKEN="<GITLAB_TOKEN_HERE>"
 cat >> "$HOME/.bashrc" <<EOF
 
 # GitHub Personal Access Token (PAT)
-export GITHUB_TOKEN="$MY_GH_TOKEN"
+export GITHUB_TOKEN="$MY_GITHUB_TOKEN"
 export GH_TOKEN="\$GITHUB_TOKEN"
 
 # GitLab Personal Access Token (PAT)
-export GITLAB_TOKEN="$MY_GL_TOKEN"
+export GITLAB_TOKEN="$MY_GITLAB_TOKEN"
 EOF
 
 source "$HOME/.bashrc"
@@ -437,9 +433,8 @@ composer config --global gitlab-token.gitlab.com "$GITLAB_TOKEN"
 
 # 04. Verify GitHub & GitLab API Access
 # GitHub: Should return 'x-ratelimit-limit: 5000' (vs '60' without token)
-curl -I -H "Authorization: Bearer $GITHUB_TOKEN" https://api.github.com | grep -i "x-ratelimit-limit"
-curl -I https://api.github.com | grep -i "x-ratelimit-limit"
+curl -I -H "Authorization: Bearer $(grep -oP 'export GITHUB_TOKEN="\K[^"]+' $HOME/.bashrc)" https://api.github.com | grep -i "x-ratelimit-limit"
 
 # GitLab: Should return your authenticated user JSON profile
-curl -s -H "PRIVATE-TOKEN: $GITLAB_TOKEN" https://gitlab.com/api/v4/user | grep -o '"username":"[^"]*"'
+curl -s -H "PRIVATE-TOKEN: $(grep -oP 'export GITLAB_TOKEN="\K[^"]+' $HOME/.bashrc)" https://gitlab.com/api/v4/user | grep -o '"username":"[^"]*"'
 ```
