@@ -234,25 +234,24 @@ git config --global push.autoSetupRemote true
 git config --global rerere.enabled true
 
 
-# 02. Generate SSH Keys (Non-interactive)
+# 02. Generate Single SSH Key (Non-interactive)
 mkdir -p ~/.ssh && chmod 700 ~/.ssh
-ssh-keygen -t ed25519 -C "$GIT_EMAIL" -f ~/.ssh/id_ed25519_github -N ""
-ssh-keygen -t ed25519 -C "$GIT_EMAIL" -f ~/.ssh/id_ed25519_gitlab -N ""
+ssh-keygen -t ed25519 -C "$GIT_EMAIL" -f ~/.ssh/id_ed25519 -N ""
 
 
-# 03. Configure SSH Hosts
+# 03. Configure SSH Hosts (Using the same key for both)
 cat > ~/.ssh/config <<'EOF'
 Host github.com
     HostName github.com
     User git
-    IdentityFile ~/.ssh/id_ed25519_github
+    IdentityFile ~/.ssh/id_ed25519
     IdentitiesOnly yes
     AddKeysToAgent yes
 
 Host gitlab.com
     HostName gitlab.com
     User git
-    IdentityFile ~/.ssh/id_ed25519_gitlab
+    IdentityFile ~/.ssh/id_ed25519
     IdentitiesOnly yes
     AddKeysToAgent yes
 EOF
@@ -262,17 +261,16 @@ chmod 600 ~/.ssh/config
 
 # 04. Configure SSH Agent
 eval "$(ssh-agent -s)"
-ssh-add ~/.ssh/id_ed25519_github
-ssh-add ~/.ssh/id_ed25519_gitlab
+ssh-add ~/.ssh/id_ed25519
 
 
-# 05. Display Public SSH Keys
-echo -e "\nGITHUB PUBLIC KEY:" && cat ~/.ssh/id_ed25519_github.pub
-echo -e "\nGITLAB PUBLIC KEY:" && cat ~/.ssh/id_ed25519_gitlab.pub
+# 05. Display Public SSH Key
+echo -e "\nYOUR PUBLIC SSH KEY (Copy this to both GitHub & GitLab):"
+cat ~/.ssh/id_ed25519.pub
 
-# Add keys:
-# https://github.com/settings/keys
-# https://gitlab.com/-/user_settings/ssh_keys
+# Add this single key to both platforms:
+# GitHub: https://github.com/settings/keys
+# GitLab: https://gitlab.com/-/user_settings/ssh_keys
 
 
 # 06. GitHub & GitLab Authentication
