@@ -235,38 +235,38 @@ git config --global rerere.enabled true
 
 
 # 02. Generate Single SSH Key (Non-interactive)
-mkdir -p ~/.ssh && chmod 700 ~/.ssh
-ssh-keygen -t ed25519 -C "$GIT_EMAIL" -f ~/.ssh/id_ed25519 -N ""
+mkdir -p $HOME/.ssh && chmod 700 $HOME/.ssh
+ssh-keygen -t ed25519 -C "$GIT_EMAIL" -f $HOME/.ssh/id_ed25519 -N ""
 
 
 # 03. Configure SSH Hosts (Using the same key for both)
-cat > ~/.ssh/config <<'EOF'
+cat > $HOME/.ssh/config <<'EOF'
 Host github.com
     HostName github.com
     User git
-    IdentityFile ~/.ssh/id_ed25519
+    IdentityFile $HOME/.ssh/id_ed25519
     IdentitiesOnly yes
     AddKeysToAgent yes
 
 Host gitlab.com
     HostName gitlab.com
     User git
-    IdentityFile ~/.ssh/id_ed25519
+    IdentityFile $HOME/.ssh/id_ed25519
     IdentitiesOnly yes
     AddKeysToAgent yes
 EOF
 
-chmod 600 ~/.ssh/config
+chmod 600 $HOME/.ssh/config
 
 
 # 04. Configure SSH Agent
 eval "$(ssh-agent -s)"
-ssh-add ~/.ssh/id_ed25519
+ssh-add $HOME/.ssh/id_ed25519
 
 
 # 05. Display Public SSH Key
 echo -e "\nYOUR PUBLIC SSH KEY (Copy this to both GitHub & GitLab):"
-cat ~/.ssh/id_ed25519.pub
+cat $HOME/.ssh/id_ed25519.pub
 
 # Add this single key to both platforms:
 # GitHub: https://github.com/settings/keys
