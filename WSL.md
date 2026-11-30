@@ -262,7 +262,7 @@ redis-cli ping
 
 ```bash
 # 01. Git Global Configuration
-GIT_EMAIL="<YOUR_EMAIL>"
+GIT_EMAIL="nexus@atikhasan.com"
 
 git config --global user.name "ATik HaSan"
 git config --global user.email "$GIT_EMAIL"
@@ -274,31 +274,34 @@ git config --global fetch.prune true
 
 
 # 02. Generate SSH key (skip if it already exists)
-mkdir -p $HOME/.ssh && chmod 700 $HOME/.ssh
-[ -f $HOME/.ssh/id_ed25519 ] || ssh-keygen -t ed25519 -C "$GIT_EMAIL" -f $HOME/.ssh/id_ed25519 -N ""
+mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+[ -f "$HOME/.ssh/id_ed25519" ] || ssh-keygen -t ed25519 -C "$GIT_EMAIL" -f "$HOME/.ssh/id_ed25519" -N ""
 
 
-# 03. SSH config
-cat > $HOME/.ssh/config <<'EOF'
+# 03. SSH config (Fixed: using ~ instead of literal $HOME)
+cat > "$HOME/.ssh/config" <<'EOF'
 Host github.com gitlab.com
     User git
-    IdentityFile $HOME/.ssh/id_ed25519
+    IdentityFile ~/.ssh/id_ed25519
     IdentitiesOnly yes
     ServerAliveInterval 60
 EOF
-chmod 600 $HOME/.ssh/config
+chmod 600 "$HOME/.ssh/config"
 
 
-# 04. View and copy the public key
-cat $HOME/.ssh/id_ed25519.pub
-
-# GitHub: https://github.com/settings/keys
-# GitLab: https://gitlab.com/-/user_settings/ssh_keys
-
-
-# 05. CLI login (via SSH protocol or browser)
+# 04. CLI login (via SSH protocol or browser)
 gh auth login
 glab auth login
+
+
+# 05. Add SSH public key automatically via CLI (or view & copy manually)
+gh ssh-key add "$HOME/.ssh/id_ed25519.pub" --title "$(hostname)" 2>/dev/null || true
+glab ssh-key add "$HOME/.ssh/id_ed25519.pub" --title "$(hostname)" 2>/dev/null || true
+
+# Manual fallback URLs if needed:
+# cat ~/.ssh/id_ed25519.pub
+# GitHub: https://github.com/settings/keys
+# GitLab: https://gitlab.com/-/user_settings/ssh_keys
 
 
 # 06. Verification
