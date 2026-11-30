@@ -346,14 +346,12 @@ wsl -d Ubuntu-26.04 --exec true
 
 # 05. Verification:
 Get-NetFirewallRule -Name "WSL2-SSH" | Select-Object Name, DisplayName, Enabled, Action
-```
 
-```bash
-# From Windows:
-ssh your_ubuntu_username@localhost -p 22
+# From Windows (DEMO):
+# ssh ora@localhost -p 22
 
-# From another device on the same network (with mirrored mode):
-ssh your_ubuntu_username@<windows-ip-address> -p 22
+# From another device on the same network with mirrored mode (DEMO):
+# ssh ora@10.11.1.2 -p 22
 ```
 
 ---
