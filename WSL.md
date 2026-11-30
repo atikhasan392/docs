@@ -272,8 +272,8 @@ cat $HOME/.ssh/id_ed25519.pub
 
 
 # 05. CLI login (via SSH protocol or browser)
-gh auth login --hostname github.com --git-protocol ssh --skip-ssh-key-prompt --web
-glab auth login --hostname gitlab.com --git-protocol ssh --web
+gh auth login
+glab auth login
 
 
 # 06. Verification
