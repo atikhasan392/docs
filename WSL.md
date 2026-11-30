@@ -263,6 +263,7 @@ redis-cli ping
 ```bash
 # 01. Git Global Configuration
 GIT_EMAIL="<YOUR_EMAIL>"
+SSH_TITLE="<WSL_SSH_TITLE>"
 
 git config --global user.name "ATik HaSan"
 git config --global user.email "$GIT_EMAIL"
@@ -295,8 +296,8 @@ glab auth login
 
 
 # 05. Add SSH public key automatically via CLI (or view & copy manually)
-gh ssh-key add "$HOME/.ssh/id_ed25519.pub" --title "$(hostname)" 2>/dev/null || true
-glab ssh-key add "$HOME/.ssh/id_ed25519.pub" --title "$(hostname)" 2>/dev/null || true
+gh ssh-key add "$HOME/.ssh/id_ed25519.pub" --title "$SSH_TITLE" 2>/dev/null || true
+glab ssh-key add "$HOME/.ssh/id_ed25519.pub" --title "$SSH_TITLE" 2>/dev/null || true
 
 # Manual fallback URLs if needed:
 # cat ~/.ssh/id_ed25519.pub
