@@ -1,4 +1,4 @@
-# UBUNTU 26.04 LTS ON WSL2 — PROFESSIONAL DEVELOPMENT ENVIRONMENT SETUP
+# UBUNTU 26.04 LTS ON WSL2: FULL-STACK DEVELOPMENT ENVIRONMENT SETUP
 
 ## 01. WSL2 INSTALLATION & UBUNTU DISTRIBUTION MANAGEMENT
 
@@ -7,10 +7,34 @@ wsl --install --no-distribution
 wsl --update
 wsl --list --online
 wsl --install -d Ubuntu-26.04
-wsl --list --verbose
 
 # ⚠️ WARNING: Permanently deletes the distribution and its files
 # wsl --unregister Ubuntu-26.04
+```
+
+```bash
+# 01. Configure .wslconfig (only adds if not already present)
+$wslConfigPath = "$env:UserProfile\.wslconfig"
+$wslConfigContent = @"
+[wsl2]
+networkingMode=mirrored
+guiApplications=false
+
+[experimental]
+bestEffortDnsParsing=true
+hostAddressLoopback=true
+sparseVhd=true
+
+[general]
+instanceIdleTimeout=-1
+"@
+
+if (-not (Test-Path $wslConfigPath) -or -not (Select-String -Path $wslConfigPath -Pattern "networkingMode=mirrored" -Quiet)) {
+    Add-Content -Path $wslConfigPath -Value $wslConfigContent
+}
+
+# 02. Shutdown WSL to apply config/network resets
+wsl --shutdown
 ```
 
 ---
@@ -187,6 +211,7 @@ sudo systemctl restart php8.5-fpm apache2
 
 ```powershell
 # 01. Allow inbound TCP port 80 through Windows Firewall
+
 # [Option A] If Windows 'sudo' is ENABLED (run from a standard PowerShell window):
 if (-not (Get-NetFirewallRule -Name "WSL2-HTTP" -ErrorAction SilentlyContinue)) {
     sudo powershell -Command "New-NetFirewallRule -Name 'WSL2-HTTP' -DisplayName 'WSL2 Apache HTTP' -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 80"
@@ -307,30 +332,8 @@ hostname -I
 ```
 
 ```powershell
-# 01. Configure .wslconfig (only adds if not already present)
-$wslConfigPath = "$env:UserProfile\.wslconfig"
-$wslConfigContent = @"
-[wsl2]
-networkingMode=mirrored
-guiApplications=false
+# 01. Allow inbound TCP port 22 through Windows Firewall
 
-[experimental]
-bestEffortDnsParsing=true
-hostAddressLoopback=true
-sparseVhd=true
-
-[general]
-instanceIdleTimeout=-1
-"@
-
-if (-not (Test-Path $wslConfigPath) -or -not (Select-String -Path $wslConfigPath -Pattern "networkingMode=mirrored" -Quiet)) {
-    Add-Content -Path $wslConfigPath -Value $wslConfigContent
-}
-
-# 02. Shutdown WSL to apply config/network resets
-wsl --shutdown
-
-# 03. Allow inbound TCP port 22 through Windows Firewall
 # [Option A] If Windows 'sudo' is ENABLED (run from a standard PowerShell window):
 if (-not (Get-NetFirewallRule -Name "WSL2-SSH" -ErrorAction SilentlyContinue)) {
     sudo powershell -Command "New-NetFirewallRule -Name 'WSL2-SSH' -DisplayName 'WSL2 SSH Server' -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22"
@@ -341,10 +344,10 @@ if (-not (Get-NetFirewallRule -Name "WSL2-SSH" -ErrorAction SilentlyContinue)) {
     New-NetFirewallRule -Name "WSL2-SSH" -DisplayName "WSL2 SSH Server" -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22
 }
 
-# 04. Start WSL back up so systemd brings up services
+# 02. Start WSL back up so systemd brings up services
 wsl -d Ubuntu-26.04 --exec true
 
-# 05. Verification:
+# 03. Verification:
 Get-NetFirewallRule -Name "WSL2-SSH" | Select-Object Name, DisplayName, Enabled, Action
 
 # From Windows (DEMO):
