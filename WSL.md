@@ -262,7 +262,7 @@ redis-cli ping
 
 ```bash
 # 01. Git Global Configuration
-GIT_EMAIL="nexus@atikhasan.com"
+GIT_EMAIL="<YOUR_EMAIL>"
 
 git config --global user.name "ATik HaSan"
 git config --global user.email "$GIT_EMAIL"
