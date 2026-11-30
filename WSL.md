@@ -19,7 +19,9 @@ wsl --list --verbose
 
 ```bash
 # 01. System Updates & Maintenance
-sudo apt update && sudo apt full-upgrade -y
+sudo -v
+sudo apt update
+sudo apt full-upgrade -y
 sudo apt autoclean && sudo apt autoremove --purge -y
 
 
