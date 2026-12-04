@@ -143,9 +143,9 @@ grep -qxF 'export PATH="$HOME/.config/composer/vendor/bin:$PATH"' "$HOME/.bashrc
 source "$HOME/.bashrc"
 composer --version
 
+# 02. Install Laravel CLI
+curl -fsSL https://laravel.com/install.sh | sh
 
-# 02. Install Laravel Installer & Laravel LSP
-composer global require laravel/installer laravel/lsp
 laravel -v
 ```
 
