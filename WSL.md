@@ -145,6 +145,7 @@ composer --version
 
 # 02. Install Laravel CLI
 curl -fsSL https://laravel.com/install.sh | sh
+source $HOME/.config/laravel-cli/env.sh
 
 laravel -v
 ```
