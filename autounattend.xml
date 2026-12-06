@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
+    <!--
+        ===========================================================================
+        Windows 11 Pro (x64) Unattended Installation Answer File (autounattend.xml)
+        ===========================================================================
+        Target OS    : Windows 11 Pro (x64) - 26H2 Build 26300.9457
+        Author       : ATik HaSan (https://atikhasan.com)
+        Time Zone    : Bangladesh Standard Time (UTC+06:00)
+        Source media : Windows11_Client_x64_en-us_26300_9457.iso
+        Deployment   : Save as UTF-8 (no BOM) in USB root (USB:\autounattend.xml)
+        Account      : Passwordless local admin 'Core' (ATik HaSan); PasswordNeverExpires
+        Logging      : Logs 19 commands (SP-01..SP-08, FL-01..FL-11) to C:\Windows\Temp\u.log.
+                       FL-12 writes summary and exports to USB root + C:\Windows\Temp\autounattend-commands.log.
+        ===========================================================================
+    -->
+
+    <!-- ========== PASS 1: windowsPE ========== -->
+    <settings pass="windowsPE">
+        <component name="Microsoft-Windows-International-Core-WinPE" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+            <SetupUILanguage>
+                <UILanguage>en-US</UILanguage>
+            </SetupUILanguage>
+            <InputLocale>0409:00000409</InputLocale>
+            <SystemLocale>en-US</SystemLocale>
+            <UILanguage>en-US</UILanguage>
+            <UserLocale>en-US</UserLocale>
+        </component>
+        <component name="Microsoft-Windows-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+            <ImageInstall>
+                <OSImage>
+                    <InstallFrom>
+                        <MetaData wcm:action="add">
+                            <Key>/IMAGE/NAME</Key>
+                            <Value>Windows 11 Pro</Value>
+                        </MetaData>
+                    </InstallFrom>
+                </OSImage>
+            </ImageInstall>
+            <UserData>
+                <ProductKey>
+                    <Key>VK7JG-NPHTM-C97JM-9MPGT-3V66T</Key>
+                    <WillShowUI>Never</WillShowUI>
+                </ProductKey>
+                <AcceptEula>true</AcceptEula>
+            </UserData>
+            <UseConfigurationSet>false</UseConfigurationSet>
+        </component>
+    </settings>
+
+    <!-- ========== PASS 2: specialize ========== -->
+    <settings pass="specialize">
+        <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+            <ComputerName>neo</ComputerName>
+            <TimeZone>Bangladesh Standard Time</TimeZone>
+            <RegisteredOrganization>Personal</RegisteredOrganization>
+            <DoNotCleanTaskBar>true</DoNotCleanTaskBar>
+        </component>
+        <component name="Microsoft-Windows-Deployment" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+            <RunSynchronous>
+                <!-- 1. Prevent automatic BitLocker device encryption (Win11 24H2/25H2/26H2 method) -->
+                <RunSynchronousCommand wcm:action="add">
+                    <Order>1</Order>
+                    <Description>Prevent Automatic BitLocker Device Encryption</Description>
+                    <Path>cmd /c reg add HKLM\SYSTEM\CurrentControlSet\Control\BitLocker /v PreventDeviceEncryption /t REG_DWORD /d 1 /f&amp;&amp;echo [SP-01] SUCCESS - BitLocker&gt;&gt;C:\Windows\Temp\u.log||echo [SP-01] FAILED - BitLocker&gt;&gt;C:\Windows\Temp\u.log</Path>
+                </RunSynchronousCommand>
+
+                <!-- 2. Disable Fast Startup (Hiberboot) -->
+                <RunSynchronousCommand wcm:action="add">
+                    <Order>2</Order>
+                    <Description>Disable Fast Startup (Hiberboot)</Description>
+                    <Path>cmd /c reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power" /v HiberbootEnabled /t REG_DWORD /d 0 /f&amp;&amp;echo [SP-02] SUCCESS - FastStartup&gt;&gt;C:\Windows\Temp\u.log||echo [SP-02] FAILED - FastStartup&gt;&gt;C:\Windows\Temp\u.log</Path>
+                </RunSynchronousCommand>
+
+                <!-- 3. Remove OneDrive auto-installer from Default User hive -->
+                <RunSynchronousCommand wcm:action="add">
+                    <Order>3</Order>
+                    <Description>Prevent OneDrive Auto-Setup for New Users</Description>
+                    <Path>cmd /c reg load HKU\TD C:\Users\Default\NTUSER.DAT&amp;&amp;(reg delete HKU\TD\Software\Microsoft\Windows\CurrentVersion\Run /v OneDriveSetup /f&amp;reg unload HKU\TD&amp;&amp;echo [SP-03] SUCCESS&gt;&gt;C:\Windows\Temp\u.log)||echo [SP-03] FAILED&gt;&gt;C:\Windows\Temp\u.log</Path>
+                </RunSynchronousCommand>
+
+                <!-- 4. Enforce OneDrive disable policy -->
+                <RunSynchronousCommand wcm:action="add">
+                    <Order>4</Order>
+                    <Description>Enforce OneDrive Disable Policy</Description>
+                    <Path>cmd /c reg add HKLM\SOFTWARE\Policies\Microsoft\Windows\OneDrive /v DisableFileSyncNGSC /t REG_DWORD /d 1 /f&amp;&amp;echo [SP-04] SUCCESS - OneDrivePolicy&gt;&gt;C:\Windows\Temp\u.log||echo [SP-04] FAILED - OneDrivePolicy&gt;&gt;C:\Windows\Temp\u.log</Path>
+                </RunSynchronousCommand>
+
+                <!-- 5. Block Microsoft Edge from creating desktop shortcuts -->
+                <RunSynchronousCommand wcm:action="add">
+                    <Order>5</Order>
+                    <Description>Prevent Microsoft Edge Desktop Shortcuts</Description>
+                    <Path>cmd /c reg add HKLM\SOFTWARE\Policies\Microsoft\EdgeUpdate /v CreateDesktopShortcutDefault /t REG_DWORD /d 0 /f&amp;&amp;echo [SP-05] SUCCESS - EdgeShortcut&gt;&gt;C:\Windows\Temp\u.log||echo [SP-05] FAILED - EdgeShortcut&gt;&gt;C:\Windows\Temp\u.log</Path>
+                </RunSynchronousCommand>
+
+                <!-- 6. Disable Windows Consumer Features -->
+                <RunSynchronousCommand wcm:action="add">
+                    <Order>6</Order>
+                    <Description>Disable Windows Consumer Features</Description>
+                    <Path>cmd /c reg add HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent /v DisableWindowsConsumerFeatures /t REG_DWORD /d 1 /f&amp;&amp;echo [SP-06] SUCCESS - ConsumerFeat&gt;&gt;C:\Windows\Temp\u.log||echo [SP-06] FAILED - ConsumerFeat&gt;&gt;C:\Windows\Temp\u.log</Path>
+                </RunSynchronousCommand>
+
+                <!-- 7. Disable Cloud-Optimized Content -->
+                <RunSynchronousCommand wcm:action="add">
+                    <Order>7</Order>
+                    <Description>Disable Cloud Optimized Content</Description>
+                    <Path>cmd /c reg add HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent /v DisableCloudOptimizedContent /t REG_DWORD /d 1 /f&amp;&amp;echo [SP-07] SUCCESS - CloudContent&gt;&gt;C:\Windows\Temp\u.log||echo [SP-07] FAILED - CloudContent&gt;&gt;C:\Windows\Temp\u.log</Path>
+                </RunSynchronousCommand>
+
+                <!-- 8. Prevent Windows Update auto-reboot while a user is logged in -->
+                <RunSynchronousCommand wcm:action="add">
+                    <Order>8</Order>
+                    <Description>Disable Windows Update Auto-Reboot</Description>
+                    <Path>cmd /c reg add HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU /v NoAutoRebootWithLoggedOnUsers /t REG_DWORD /d 1 /f&amp;&amp;echo [SP-08] SUCCESS - NoAutoReboot&gt;&gt;C:\Windows\Temp\u.log||echo [SP-08] FAILED - NoAutoReboot&gt;&gt;C:\Windows\Temp\u.log</Path>
+                </RunSynchronousCommand>
+            </RunSynchronous>
+        </component>
+    </settings>
+
+    <!-- ========== PASS 3: oobeSystem ========== -->
+    <settings pass="oobeSystem">
+        <component name="Microsoft-Windows-International-Core" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+            <InputLocale>0409:00000409</InputLocale>
+            <SystemLocale>en-US</SystemLocale>
+            <UILanguage>en-US</UILanguage>
+            <UserLocale>en-US</UserLocale>
+        </component>
+
+        <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+            <!-- Passwordless local Administrator account -->
+            <UserAccounts>
+                <LocalAccounts>
+                    <LocalAccount wcm:action="add">
+                        <Name>Core</Name>
+                        <DisplayName>ATik HaSan</DisplayName>
+                        <Group>Administrators</Group>
+                        <Password>
+                            <Value></Value>
+                            <PlainText>true</PlainText>
+                        </Password>
+                    </LocalAccount>
+                </LocalAccounts>
+            </UserAccounts>
+
+            <!-- Sign in once automatically with blank password to run FirstLogonCommands -->
+            <AutoLogon>
+                <Password>
+                    <Value></Value>
+                    <PlainText>true</PlainText>
+                </Password>
+                <Enabled>true</Enabled>
+                <LogonCount>1</LogonCount>
+                <Username>Core</Username>
+            </AutoLogon>
+
+            <OOBE>
+                <HideEULAPage>true</HideEULAPage>
+                <HideLocalAccountScreen>true</HideLocalAccountScreen>
+                <HideOEMRegistrationScreen>true</HideOEMRegistrationScreen>
+                <HideOnlineAccountScreens>true</HideOnlineAccountScreens>
+                <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
+                <ProtectYourPC>3</ProtectYourPC>
+            </OOBE>
+
+            <FirstLogonCommands>
+                <!-- 1. Set PasswordNeverExpires for Core and disable system max password age -->
+                <SynchronousCommand wcm:action="add">
+                    <Order>1</Order>
+                    <Description>Set Password Never Expires for Core</Description>
+                    <CommandLine>powershell -NoP -EP Bypass -C "try{Set-LocalUser -Name 'Core' -PasswordNeverExpires $true -EA Stop;net.exe accounts /maxpwage:unlimited|Out-Null;$s='SUCCESS'}catch{$s='FAILED: '+$_.Exception.Message};ac C:\Windows\Temp\u.log ('[{0}] [FL-01] {1} - PasswordNeverExpires' -f (Get-Date -f s),$s)"</CommandLine>
+                    <RequiresUserInput>false</RequiresUserInput>
+                </SynchronousCommand>
+
+                <!-- 2. Terminate OneDrive, run uninstaller, and remove AppX packages -->
+                <SynchronousCommand wcm:action="add">
+                    <Order>2</Order>
+                    <Description>Uninstall OneDrive and Remove AppX</Description>
+                    <CommandLine>powershell -NoP -EP Bypass -C "$f=@();spps -Name OneDrive,OneDriveSetup -Force -EA 0;foreach($d in 'System32','SysWOW64'){$p=$env:SystemRoot+'\'+$d+'\OneDriveSetup.exe';if(Test-Path $p){try{saps $p '/uninstall' -Wait -EA Stop}catch{$f+='Exe'};break}};Get-AppxProvisionedPackage -Online -EA 0|?{$_.DisplayName -like '*OneDrive*'}|%{try{Remove-AppxProvisionedPackage -Online -PackageName $_.PackageName -EA Stop|Out-Null}catch{$f+='Prov'}};Get-AppxPackage -AllUsers '*OneDrive*' -EA 0|%{try{Remove-AppxPackage -Package $_.PackageFullName -AllUsers -EA Stop}catch{$f+='App'}};$s=if(!$f){'SUCCESS'}else{'FAILED: '+($f -join ',')};ac C:\Windows\Temp\u.log ('[{0}] [FL-02] {1} - Uninstall OneDrive' -f (Get-Date -f s),$s)"</CommandLine>
+                    <RequiresUserInput>false</RequiresUserInput>
+                </SynchronousCommand>
+
+                <!-- 3. Clean residual OneDrive folders and unpin navigation pane entry (HKCU) -->
+                <SynchronousCommand wcm:action="add">
+                    <Order>3</Order>
+                    <Description>Remove OneDrive Folders and Sidebar Pin</Description>
+                    <CommandLine>powershell -NoP -EP Bypass -C "$f=@();Start-Sleep 3;spps -Name OneDrive* -Force -EA 0;Start-Sleep 1;@(($env:UserProfile+'\OneDrive'),($env:LocalAppData+'\Microsoft\OneDrive'),($env:ProgramData+'\Microsoft OneDrive'),($env:SystemDrive+'\OneDriveTemp'))|%{if(Test-Path $_){try{ri $_ -Recurse -Force -EA Stop}catch{$f+=$_}}};$id='{018D5C66-4533-4307-9B53-224DE2ED1FE6}';reg.exe add ('HKCU\Software\Classes\CLSID\'+$id) /v System.IsPinnedToNameSpaceTree /t REG_DWORD /d 0 /f|Out-Null;$e=$LASTEXITCODE;$s=if(!$f -and $e -eq 0){'SUCCESS'}else{'FAILED'};ac C:\Windows\Temp\u.log ('[{0}] [FL-03] {1} - Clean OneDrive Folders and Pin' -f (Get-Date -f s),$s)"</CommandLine>
+                    <RequiresUserInput>false</RequiresUserInput>
+                </SynchronousCommand>
+
+                <!-- 4. Desktop icons, search box, and Explorer tweaks -->
+                <SynchronousCommand wcm:action="add">
+                    <Order>4</Order>
+                    <Description>Apply Explorer and Desktop Tweaks</Description>
+                    <CommandLine>powershell -NoP -EP Bypass -C "$b='HKCU\Software\Microsoft\Windows\CurrentVersion';$n=$b+'\Explorer\HideDesktopIcons\NewStartPanel';$k=@(@($n,'{20D04FE0-3AEA-1069-A2D8-08002B30309D}',0),@($n,'{645FF040-5081-101B-9F08-00AA002F954E}',0),@(($b+'\Search'),'SearchboxTaskbarMode',1),@(($b+'\Explorer\Advanced'),'LaunchTo',1),@(($b+'\Explorer\Advanced'),'HideFileExt',0),@(($b+'\Explorer\Advanced'),'Hidden',1));$e=0;foreach($i in $k){reg.exe add $i[0] /v $i[1] /t REG_DWORD /d $i[2] /f|Out-Null;if($LASTEXITCODE -ne 0){$e++}};$s=if($e -eq 0){'SUCCESS'}else{'FAILED ('+$e+')'};ac C:\Windows\Temp\u.log ('[{0}] [FL-04] {1} - Apply Explorer and Desktop Tweaks' -f (Get-Date -f s),$s)"</CommandLine>
+                    <RequiresUserInput>false</RequiresUserInput>
+                </SynchronousCommand>
+
+                <!-- 5. Cross-device resume, widgets, Edge first-run, and Edge desktop shortcut cleanup -->
+                <SynchronousCommand wcm:action="add">
+                    <Order>5</Order>
+                    <Description>Apply Policies and Clean Edge Shortcuts</Description>
+                    <CommandLine>powershell -NoP -EP Bypass -C "$k=@(@('HKCU\Software\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration','IsResumeAllowed',0),@('HKLM\SOFTWARE\Policies\Microsoft\Dsh','AllowNewsAndInterests',0),@('HKLM\SOFTWARE\Policies\Microsoft\Edge','HideFirstRunExperience',1));$e=0;foreach($i in $k){reg.exe add $i[0] /v $i[1] /t REG_DWORD /d $i[2] /f|Out-Null;if($LASTEXITCODE -ne 0){$e++}};@(($env:USERPROFILE+'\Desktop\Microsoft Edge.lnk'),($env:PUBLIC+'\Desktop\Microsoft Edge.lnk'))|%{if(Test-Path $_){ri $_ -Force -EA 0}};$s=if($e -eq 0){'SUCCESS'}else{'FAILED ('+$e+')'};ac C:\Windows\Temp\u.log ('[{0}] [FL-05] {1} - Apply Policies and Clean Shortcuts' -f (Get-Date -f s),$s)"</CommandLine>
+                    <RequiresUserInput>false</RequiresUserInput>
+                </SynchronousCommand>
+
+                <!-- 6. Disable silent app installs and sponsored content -->
+                <SynchronousCommand wcm:action="add">
+                    <Order>6</Order>
+                    <Description>Disable Silent App Installs and Sponsored Pins</Description>
+                    <CommandLine>powershell -NoP -EP Bypass -C "$p='HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager';$e=0;foreach($v in 'SilentInstalledAppsEnabled','SystemPaneSuggestionsEnabled','SubscribedContent-338388Enabled','SubscribedContent-338389Enabled','OemPreInstalledAppsEnabled','PreInstalledAppsEnabled'){reg.exe add $p /v $v /t REG_DWORD /d 0 /f|Out-Null;if($LASTEXITCODE -ne 0){$e++}};$s=if($e -eq 0){'SUCCESS'}else{'FAILED ('+$e+')'};ac C:\Windows\Temp\u.log ('[{0}] [FL-06] {1} - Disable Silent Apps and Sponsored Pins' -f (Get-Date -f s),$s)"</CommandLine>
+                    <RequiresUserInput>false</RequiresUserInput>
+                </SynchronousCommand>
+
+                <!-- 7. Debloat UWP apps (part 1) -->
+                <SynchronousCommand wcm:action="add">
+                    <Order>7</Order>
+                    <Description>Remove Unwanted UWP Apps (Part 1)</Description>
+                    <CommandLine>powershell -NoP -EP Bypass -C "$f=@();$r='WindowsCamera|WindowsAlarms|Copilot|MicrosoftOfficeHub|MicrosoftFamily|WindowsFeedbackHub|ZuneMusic|Clipchamp';Get-AppxProvisionedPackage -Online -EA 0|?{$_.DisplayName -match $r}|%{$x=$_;try{Remove-AppxProvisionedPackage -Online -PackageName $x.PackageName -EA Stop|Out-Null}catch{$f+=$x.DisplayName}};Get-AppxPackage -AllUsers -EA 0|?{$_.Name -match $r -and !$_.NonRemovable}|%{$x=$_;try{Remove-AppxPackage -Package $x.PackageFullName -AllUsers -EA Stop}catch{$f+=$x.Name}};$s=if(!$f){'SUCCESS'}else{'FAILED: '+($f -join ',')};ac C:\Windows\Temp\u.log ('[{0}] [FL-07] {1} - Debloat UWP Apps Part 1' -f (Get-Date -f s),$s)"</CommandLine>
+                    <RequiresUserInput>false</RequiresUserInput>
+                </SynchronousCommand>
+
+                <!-- 8. Debloat UWP apps (part 2) -->
+                <SynchronousCommand wcm:action="add">
+                    <Order>8</Order>
+                    <Description>Remove Unwanted UWP Apps (Part 2)</Description>
+                    <CommandLine>powershell -NoP -EP Bypass -C "$f=@();$r='BingNews|MSTeams|Todos|OutlookForWindows|PowerAutomateDesktop|QuickAssist|MicrosoftSolitaireCollection';Get-AppxProvisionedPackage -Online -EA 0|?{$_.DisplayName -match $r}|%{$x=$_;try{Remove-AppxProvisionedPackage -Online -PackageName $x.PackageName -EA Stop|Out-Null}catch{$f+=$x.DisplayName}};Get-AppxPackage -AllUsers -EA 0|?{$_.Name -match $r -and !$_.NonRemovable}|%{$x=$_;try{Remove-AppxPackage -Package $x.PackageFullName -AllUsers -EA Stop}catch{$f+=$x.Name}};$s=if(!$f){'SUCCESS'}else{'FAILED: '+($f -join ',')};ac C:\Windows\Temp\u.log ('[{0}] [FL-08] {1} - Debloat UWP Apps Part 2' -f (Get-Date -f s),$s)"</CommandLine>
+                    <RequiresUserInput>false</RequiresUserInput>
+                </SynchronousCommand>
+
+                <!-- 9. Debloat UWP apps (part 3) -->
+                <SynchronousCommand wcm:action="add">
+                    <Order>9</Order>
+                    <Description>Remove Unwanted UWP Apps (Part 3)</Description>
+                    <CommandLine>powershell -NoP -EP Bypass -C "$f=@();$r='WindowsSoundRecorder|MicrosoftStickyNotes|BingWeather|WebMediaExtensions|GamingApp|XboxIdentityProvider|XboxSpeechToTextOverlay|XboxGamingOverlay|Xbox\.TCUI';Get-AppxProvisionedPackage -Online -EA 0|?{$_.DisplayName -match $r}|%{$x=$_;try{Remove-AppxProvisionedPackage -Online -PackageName $x.PackageName -EA Stop|Out-Null}catch{$f+=$x.DisplayName}};Get-AppxPackage -AllUsers -EA 0|?{$_.Name -match $r -and !$_.NonRemovable}|%{$x=$_;try{Remove-AppxPackage -Package $x.PackageFullName -AllUsers -EA Stop}catch{$f+=$x.Name}};$s=if(!$f){'SUCCESS'}else{'FAILED: '+($f -join ',')};ac C:\Windows\Temp\u.log ('[{0}] [FL-09] {1} - Debloat UWP Apps Part 3' -f (Get-Date -f s),$s)"</CommandLine>
+                    <RequiresUserInput>false</RequiresUserInput>
+                </SynchronousCommand>
+
+                <!-- 10. Remove Microsoft BingSearch (all users + provisioned image) -->
+                <SynchronousCommand wcm:action="add">
+                    <Order>10</Order>
+                    <Description>Remove BingSearch</Description>
+                    <CommandLine>powershell -NoP -EP Bypass -C "$f=@();try{Get-AppxPackage -AllUsers '*BingSearch*' -EA Stop|%{Remove-AppxPackage -Package $_.PackageFullName -AllUsers -EA Stop}}catch{$f+='App'};try{Get-AppxProvisionedPackage -Online -EA Stop|?{$_.DisplayName -like '*BingSearch*'}|%{Remove-AppxProvisionedPackage -Online -PackageName $_.PackageName -EA Stop|Out-Null}}catch{$f+='Prov'};$s=if(!$f){'SUCCESS'}else{'FAILED: '+($f -join ',')};ac C:\Windows\Temp\u.log ('[{0}] [FL-10] {1} - Remove BingSearch' -f (Get-Date -f s),$s)"</CommandLine>
+                    <RequiresUserInput>false</RequiresUserInput>
+                </SynchronousCommand>
+
+                <!-- 11. Refresh Start menu layout, disable Search Highlights, and restart Explorer if running -->
+                <SynchronousCommand wcm:action="add">
+                    <Order>11</Order>
+                    <Description>Refresh Start Menu, Disable Search Highlights, and Restart Explorer</Description>
+                    <CommandLine>powershell -NoP -EP Bypass -C "ri ($env:LOCALAPPDATA+'\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState\start2.bin') -Force -EA 0;spps -Name StartMenuExperienceHost -Force -EA 0;reg.exe add 'HKCU\Software\Microsoft\Windows\CurrentVersion\SearchSettings' /v IsDynamicSearchBoxEnabled /t REG_DWORD /d 0 /f|Out-Null;$c=$LASTEXITCODE;spps -Name SearchHost -Force -EA 0;if(gps -Name explorer -EA 0){spps -Name explorer -Force -EA 0;Start-Sleep 2;if(!(gps -Name explorer -EA 0)){saps explorer.exe}};$s=if($c -eq 0){'SUCCESS'}else{'FAILED (Exit='+$c+')'};ac C:\Windows\Temp\u.log ('[{0}] [FL-11] {1} - Refresh Start Menu, Search and Explorer' -f (Get-Date -f s),$s)"</CommandLine>
+                    <RequiresUserInput>false</RequiresUserInput>
+                </SynchronousCommand>
+
+				<!-- 12. Install .ttf fonts from USB:\fonts\ -->
+                <SynchronousCommand wcm:action="add">
+                    <Order>12</Order>
+                    <Description>Install Custom TTF Fonts from USB</Description>
+                    <CommandLine>powershell -NoP -EP Bypass -C "try{$u=Get-PSDrive -PSProvider FileSystem|?{$_.Root -ne 'C:\' -and (Test-Path ($_.Root+'fonts') -EA 0)}|select -First 1;if(!$u){throw 'fonts folder not found on USB'};$sh=New-Object -ComObject Shell.Application;$dst=$sh.Namespace(0x14);$cnt=0;gci ($u.Root+'fonts') -Filter *.ttf -Recurse|%{if(!(Test-Path ('C:\Windows\Fonts\'+$_.Name))){$dst.CopyHere($_.FullName,0x14);$cnt++}};$s='SUCCESS ('+$cnt+' fonts)'}catch{$s='FAILED: '+$_.Exception.Message};ac C:\Windows\Temp\u.log ('[{0}] [FL-13] {1} - Install TTF Fonts' -f (Get-Date -f s),$s)"</CommandLine>
+                    <RequiresUserInput>false</RequiresUserInput>
+                </SynchronousCommand>
+
+                <!-- 13. Write summary, export log to USB root if present, and save final local copy -->
+                <SynchronousCommand wcm:action="add">
+                    <Order>13</Order>
+                    <Description>Write Summary and Export Log to USB Root</Description>
+                    <CommandLine>powershell -NoP -EP Bypass -C "$l='C:\Windows\Temp\u.log';$x=gc $l -EA 0;$ok=@($x|?{$_ -match '\] SUCCESS'}).Count;$ng=@($x|?{$_ -match '\] FAILED'}).Count;ac $l ('=== SUMMARY: Total={0} | Success={1} | Failed={2} ===' -f ($ok+$ng),$ok,$ng);$u=Get-PSDrive -PSProvider FileSystem|?{$_.Root -ne 'C:\' -and (Test-Path ($_.Root+'autounattend.xml') -EA 0)}|select -First 1;if(!$u){$d=Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=2' -EA 0|select -First 1;if($d){$u=Get-PSDrive ($d.DeviceID.TrimEnd(':')) -EA 0}};if($u){try{cp $l ($u.Root+'autounattend-commands.log') -Force -EA Stop;ac $l ('EXPORT OK: '+$u.Root)}catch{ac $l ('EXPORT FAILED: '+$_.Exception.Message)}}else{ac $l 'EXPORT SKIPPED: USB not found'};cp $l 'C:\Windows\Temp\autounattend-commands.log' -Force -EA 0;exit 0"</CommandLine>
+                    <RequiresUserInput>false</RequiresUserInput>
+                </SynchronousCommand>
+            </FirstLogonCommands>
+        </component>
+    </settings>
+</unattend>
