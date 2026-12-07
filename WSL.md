@@ -1,5 +1,17 @@
 # UBUNTU 26.04 LTS ON WSL2: FULL-STACK DEVELOPMENT ENVIRONMENT SETUP
 
+```txt
+Windows 11
+ └── WSL2 Ubuntu
+      ├── Nginx / Apache
+      ├── PHP 8.5
+      ├── Composer
+      ├── Node.js 26
+      ├── MySQL 8.4
+      ├── Redis
+      └── Laravel / Astro Projects
+```
+
 ## 01. WSL2 INSTALLATION & UBUNTU DISTRIBUTION MANAGEMENT
 
 ```powershell
