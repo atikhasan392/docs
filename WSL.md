@@ -66,7 +66,7 @@ sudo apt install -y --no-install-recommends \
 
 # 05. Web Server, Database Services & Administration Tools
 sudo apt install -y --no-install-recommends \
-    apache2 sqlite3 mysql-server mysql-client postgresql-common redis-server redis-tools phpmyadmin
+    apache2 sqlite3 mysql-server mysql-client redis-server redis-tools phpmyadmin
 
 
 # 06. Development Tools, System Utilities & Monitoring
@@ -191,9 +191,6 @@ sudo mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH caching_sha2_passwo
 
 # 03. Verify MySQL Installation
 mysql -u root -e "SELECT VERSION(), @@hostname, USER();"
-
-# 04. Configure PostgreSQL
-sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
 ```
 
 ---
