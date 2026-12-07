@@ -66,7 +66,7 @@ sudo apt install -y --no-install-recommends \
 
 # 05. Web Server, Database Services & Administration Tools
 sudo apt install -y --no-install-recommends \
-    apache2 sqlite3 mysql-server mysql-client redis-server redis-tools phpmyadmin
+    apache2 sqlite3 mysql-server mysql-client postgresql-common redis-server redis-tools phpmyadmin
 
 
 # 06. Development Tools, System Utilities & Monitoring
