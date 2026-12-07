@@ -177,7 +177,7 @@ npm install -g npm@latest npm-check-updates
 
 ---
 
-## 06. MYSQL LTS INSTALLATION & DATABASE CONFIGURATION
+## 06. MYSQL LTS AND PODTGRESQL INSTALLATION & DATABASE CONFIGURATION
 
 ```bash
 # 01. Enable & Restart MySQL Service
@@ -191,6 +191,9 @@ sudo mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH caching_sha2_passwo
 
 # 03. Verify MySQL Installation
 mysql -u root -e "SELECT VERSION(), @@hostname, USER();"
+
+# 04. Configure PostgreSQL
+sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
 ```
 
 ---
