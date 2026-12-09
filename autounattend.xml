@@ -1,21 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
-    <!--
-        ===========================================================================
-        Windows 11 Pro (x64) Unattended Installation Answer File (autounattend.xml)
-        ===========================================================================
-        Target OS    : Windows 11 Pro (x64) - 26H2 Build 26300.9457
-        Author       : ATik HaSan (https://atikhasan.com)
-        Time Zone    : Bangladesh Standard Time (UTC+06:00)
-        Source media : Windows11_Client_x64_en-us_26300_9457.iso
-        Deployment   : Save as UTF-8 (no BOM) in USB root (USB:\autounattend.xml)
-        Account      : Passwordless local admin 'Core' (ATik HaSan); PasswordNeverExpires
-        Logging      : Logs 19 commands (SP-01..SP-08, FL-01..FL-11) to C:\Windows\Temp\u.log.
-                       FL-12 writes summary and exports to USB root + C:\Windows\Temp\autounattend-commands.log.
-        ===========================================================================
-    -->
+<!--
+    =======================================================================
+    Windows 11 Pro (x64) unattended install answer file (autounattend.xml)
+    =======================================================================
+    Target OS    : Windows 11 Pro x64, 26H2 build 26300.9457
+    Source media : Windows11_Client_x64_en-us_26300_9457.iso
+    Author       : ATik HaSan (https://atikhasan.com)
+    Time zone    : Bangladesh Standard Time (UTC+06:00)
+    Deployment   : Save as UTF-8 without BOM at the USB root (USB:\autounattend.xml).
+                    Windows Setup looks for this file on removable media automatically.
+    Account      : Local administrator "Core" (display name "ATik HaSan").
+                    No password, and the password is set to never expire.
+    Logging      : Each step appends a line to C:\Windows\Temp\u.log tagged
+                    SUCCESS or FAILED. SP-nn = specialize pass, FL-nn = first logon.
+                    FL-14 writes a summary and copies the log to the USB root
+                    with a timestamp in the file name.
+    =======================================================================
+    Passes :
+        windowsPE   Edition selection, product key and EULA, all in Setup.
+                    No DiskConfiguration section is defined, so Setup still asks
+                    which disk and partition to install to.
 
-    <!-- ========== PASS 1: windowsPE ========== -->
+        specialize  Runs as SYSTEM after the image is applied, before the first
+                    boot into Windows. Registry changes that apply machine-wide.
+
+        oobeSystem  Out-of-box experience. Creates the account, skips setup
+                    screens, and runs FirstLogonCommands as user Core at first logon.
+    =======================================================================
+    Security note: the account has a blank password and auto logon is enabled,
+    so anyone with physical access can sign in without a password. Set a
+    password here or change it after install if the PC is not in a secure place.
+    =======================================================================
+-->
+<unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
+
+    <!-- =======================================================================
+         PASS 1: windowsPE
+         ===================
+         Runs from the Setup environment, before anything is installed.
+         ======================================================================= -->
     <settings pass="windowsPE">
         <component name="Microsoft-Windows-International-Core-WinPE" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
             <SetupUILanguage>
@@ -48,10 +71,16 @@
         </component>
     </settings>
 
-    <!-- ========== PASS 2: specialize ========== -->
+    <!-- =======================================================================
+         PASS 2: specialize
+         ===================
+         Runs as SYSTEM after the image is applied. Sets the computer name and
+         time zone, then makes machine-wide registry changes through
+         RunSynchronous. Each command logs SUCCESS or FAILED to u.log.
+         ======================================================================= -->
     <settings pass="specialize">
         <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
-            <ComputerName>neo</ComputerName>
+            <ComputerName>ops</ComputerName>
             <TimeZone>Bangladesh Standard Time</TimeZone>
             <RegisteredOrganization>Personal</RegisteredOrganization>
             <DoNotCleanTaskBar>true</DoNotCleanTaskBar>
@@ -117,7 +146,12 @@
         </component>
     </settings>
 
-    <!-- ========== PASS 3: oobeSystem ========== -->
+    <!-- =======================================================================
+         PASS 3: oobeSystem
+         ===================
+         Out-of-box experience. Creates the local account, skips setup screens,
+         signs in once automatically, and runs the FirstLogonCommands.
+         ======================================================================= -->
     <settings pass="oobeSystem">
         <component name="Microsoft-Windows-International-Core" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
             <InputLocale>0409:00000409</InputLocale>
@@ -125,9 +159,7 @@
             <UILanguage>en-US</UILanguage>
             <UserLocale>en-US</UserLocale>
         </component>
-
         <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
-            <!-- Passwordless local Administrator account -->
             <UserAccounts>
                 <LocalAccounts>
                     <LocalAccount wcm:action="add">
@@ -141,8 +173,6 @@
                     </LocalAccount>
                 </LocalAccounts>
             </UserAccounts>
-
-            <!-- Sign in once automatically with blank password to run FirstLogonCommands -->
             <AutoLogon>
                 <Password>
                     <Value></Value>
@@ -152,7 +182,6 @@
                 <LogonCount>1</LogonCount>
                 <Username>Core</Username>
             </AutoLogon>
-
             <OOBE>
                 <HideEULAPage>true</HideEULAPage>
                 <HideLocalAccountScreen>true</HideLocalAccountScreen>
@@ -161,7 +190,6 @@
                 <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
                 <ProtectYourPC>3</ProtectYourPC>
             </OOBE>
-
             <FirstLogonCommands>
                 <!-- 1. Set PasswordNeverExpires for Core and disable system max password age -->
                 <SynchronousCommand wcm:action="add">
@@ -235,38 +263,47 @@
                     <RequiresUserInput>false</RequiresUserInput>
                 </SynchronousCommand>
 
-                <!-- 10. Remove Microsoft BingSearch (all users + provisioned image) -->
+                <!-- 10. Debloat UWP apps (part 4: DevHome, GetHelp, YourPhone) -->
                 <SynchronousCommand wcm:action="add">
                     <Order>10</Order>
+                    <Description>Remove DevHome, GetHelp, and YourPhone</Description>
+                    <CommandLine>powershell -NoP -EP Bypass -C "$f=@();$r='Windows\.DevHome|Microsoft\.GetHelp|Microsoft\.YourPhone';Get-AppxProvisionedPackage -Online -EA 0|?{$_.DisplayName -match $r}|%{$x=$_;try{Remove-AppxProvisionedPackage -Online -PackageName $x.PackageName -EA Stop|Out-Null}catch{$f+=$x.DisplayName}};Get-AppxPackage -AllUsers -EA 0|?{$_.Name -match $r -and !$_.NonRemovable}|%{$x=$_;try{Remove-AppxPackage -Package $x.PackageFullName -AllUsers -EA Stop}catch{$f+=$x.Name}};$s=if(!$f){'SUCCESS'}else{'FAILED: '+($f -join ',')};ac C:\Windows\Temp\u.log ('[{0}] [FL-12] {1} - Debloat UWP Apps Part 4' -f (Get-Date -f s),$s)"</CommandLine>
+                    <RequiresUserInput>false</RequiresUserInput>
+                </SynchronousCommand>
+
+                <!-- 11. Remove Microsoft BingSearch (all users + provisioned image) -->
+                <SynchronousCommand wcm:action="add">
+                    <Order>11</Order>
                     <Description>Remove BingSearch</Description>
                     <CommandLine>powershell -NoP -EP Bypass -C "$f=@();try{Get-AppxPackage -AllUsers '*BingSearch*' -EA Stop|%{Remove-AppxPackage -Package $_.PackageFullName -AllUsers -EA Stop}}catch{$f+='App'};try{Get-AppxProvisionedPackage -Online -EA Stop|?{$_.DisplayName -like '*BingSearch*'}|%{Remove-AppxProvisionedPackage -Online -PackageName $_.PackageName -EA Stop|Out-Null}}catch{$f+='Prov'};$s=if(!$f){'SUCCESS'}else{'FAILED: '+($f -join ',')};ac C:\Windows\Temp\u.log ('[{0}] [FL-10] {1} - Remove BingSearch' -f (Get-Date -f s),$s)"</CommandLine>
                     <RequiresUserInput>false</RequiresUserInput>
                 </SynchronousCommand>
 
-                <!-- 11. Refresh Start menu layout, disable Search Highlights, and restart Explorer if running -->
+                <!-- 12. Refresh Start menu layout, disable Search Highlights, and restart Explorer if running -->
                 <SynchronousCommand wcm:action="add">
-                    <Order>11</Order>
+                    <Order>12</Order>
                     <Description>Refresh Start Menu, Disable Search Highlights, and Restart Explorer</Description>
                     <CommandLine>powershell -NoP -EP Bypass -C "ri ($env:LOCALAPPDATA+'\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState\start2.bin') -Force -EA 0;spps -Name StartMenuExperienceHost -Force -EA 0;reg.exe add 'HKCU\Software\Microsoft\Windows\CurrentVersion\SearchSettings' /v IsDynamicSearchBoxEnabled /t REG_DWORD /d 0 /f|Out-Null;$c=$LASTEXITCODE;spps -Name SearchHost -Force -EA 0;if(gps -Name explorer -EA 0){spps -Name explorer -Force -EA 0;Start-Sleep 2;if(!(gps -Name explorer -EA 0)){saps explorer.exe}};$s=if($c -eq 0){'SUCCESS'}else{'FAILED (Exit='+$c+')'};ac C:\Windows\Temp\u.log ('[{0}] [FL-11] {1} - Refresh Start Menu, Search and Explorer' -f (Get-Date -f s),$s)"</CommandLine>
                     <RequiresUserInput>false</RequiresUserInput>
                 </SynchronousCommand>
 
-				<!-- 12. Install .ttf fonts from USB:\fonts\ -->
+                <!-- 13. Install .ttf fonts from USB:\fonts\ -->
                 <SynchronousCommand wcm:action="add">
-                    <Order>12</Order>
+                    <Order>13</Order>
                     <Description>Install Custom TTF Fonts from USB</Description>
                     <CommandLine>powershell -NoP -EP Bypass -C "try{$u=Get-PSDrive -PSProvider FileSystem|?{$_.Root -ne 'C:\' -and (Test-Path ($_.Root+'fonts') -EA 0)}|select -First 1;if(!$u){throw 'fonts folder not found on USB'};$sh=New-Object -ComObject Shell.Application;$dst=$sh.Namespace(0x14);$cnt=0;gci ($u.Root+'fonts') -Filter *.ttf -Recurse|%{if(!(Test-Path ('C:\Windows\Fonts\'+$_.Name))){$dst.CopyHere($_.FullName,0x14);$cnt++}};$s='SUCCESS ('+$cnt+' fonts)'}catch{$s='FAILED: '+$_.Exception.Message};ac C:\Windows\Temp\u.log ('[{0}] [FL-13] {1} - Install TTF Fonts' -f (Get-Date -f s),$s)"</CommandLine>
                     <RequiresUserInput>false</RequiresUserInput>
                 </SynchronousCommand>
 
-                <!-- 13. Write summary, export log to USB root if present, and save final local copy -->
+                <!-- 14. Write summary, export timestamped log to USB root if present, and save timestamped local copy -->
                 <SynchronousCommand wcm:action="add">
-                    <Order>13</Order>
+                    <Order>14</Order>
                     <Description>Write Summary and Export Log to USB Root</Description>
-                    <CommandLine>powershell -NoP -EP Bypass -C "$l='C:\Windows\Temp\u.log';$x=gc $l -EA 0;$ok=@($x|?{$_ -match '\] SUCCESS'}).Count;$ng=@($x|?{$_ -match '\] FAILED'}).Count;ac $l ('=== SUMMARY: Total={0} | Success={1} | Failed={2} ===' -f ($ok+$ng),$ok,$ng);$u=Get-PSDrive -PSProvider FileSystem|?{$_.Root -ne 'C:\' -and (Test-Path ($_.Root+'autounattend.xml') -EA 0)}|select -First 1;if(!$u){$d=Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=2' -EA 0|select -First 1;if($d){$u=Get-PSDrive ($d.DeviceID.TrimEnd(':')) -EA 0}};if($u){try{cp $l ($u.Root+'autounattend-commands.log') -Force -EA Stop;ac $l ('EXPORT OK: '+$u.Root)}catch{ac $l ('EXPORT FAILED: '+$_.Exception.Message)}}else{ac $l 'EXPORT SKIPPED: USB not found'};cp $l 'C:\Windows\Temp\autounattend-commands.log' -Force -EA 0;exit 0"</CommandLine>
+                    <CommandLine>powershell -NoP -EP Bypass -C "$ts=Get-Date -Format 'yyyy-MM-dd_HH-mm-ss';$fn='autounattend-commands_'+$ts+'.log';$loc='C:\Windows\Temp\'+$fn;$l='C:\Windows\Temp\u.log';$x=gc $l -EA 0;$ok=@($x|?{$_ -match '\] SUCCESS'}).Count;$ng=@($x|?{$_ -match '\] FAILED'}).Count;ac $l ('=== SUMMARY: Total={0} | Success={1} | Failed={2} ===' -f ($ok+$ng),$ok,$ng);$u=Get-PSDrive -PSProvider FileSystem|?{$_.Root -ne 'C:\' -and (Test-Path ($_.Root+'autounattend.xml') -EA 0)}|select -First 1;if(!$u){$d=Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=2' -EA 0|select -First 1;if($d){$u=Get-PSDrive ($d.DeviceID.TrimEnd(':')) -EA 0}};if($u){try{$dst=$u.Root+$fn;cp $l $dst -Force -EA Stop;ac $l ('EXPORT OK: '+$dst)}catch{ac $l ('EXPORT FAILED: '+$_.Exception.Message)}}else{ac $l 'EXPORT SKIPPED: USB not found'};cp $l $loc -Force -EA 0;if($dst -and (Test-Path $dst -EA 0)){cp $l $dst -Force -EA 0};exit 0"</CommandLine>
                     <RequiresUserInput>false</RequiresUserInput>
                 </SynchronousCommand>
             </FirstLogonCommands>
         </component>
     </settings>
+
 </unattend>
