@@ -133,7 +133,7 @@ rm composer-setup.php
 composer --version
 
 # Node.js 26 via nvm
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 source "$HOME/.bashrc"
 nvm install 26
 nvm use 26
