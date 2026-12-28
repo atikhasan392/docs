@@ -1,6 +1,6 @@
-# Windows Software Checklist
+# Windows 11 Pro — Software Installation Checklist
 
-## Drivers
+### Drivers
 
 - [ASUS Driverhub](https://driverhub.asus.com/en)
 - [Aura Sync](https://www.asus.com/campaign/aura/global/download.php)
@@ -12,32 +12,40 @@
 - [FireStorm Utility](https://www.zotac.com/product/graphics_card/zotac-gaming-geforce-rtx-5070-solid-oc)
 - [SecuGen WBF Drivers](https://secugen.com/drivers/)
 
-## Browsers
+### Browsers
 
 - [Google Chrome](https://www.google.com/chrome/)
 - [Brave](https://brave.com/)
 - [FireFox](https://www.firefox.com/en-US/)
 
-## Development
+### Development
 
-- [Visual Studio Code](https://code.visualstudio.com/)
-- [Notepad++](https://notepad-plus-plus.org/)
+- [Visual Studio Code](https://code.visualstudio.com)
+- [Notepad++](https://notepad-plus-plus.org)
 - [WSL](https://learn.microsoft.com/en-us/windows/wsl/install)
-- [Postman](https://www.postman.com/)
+- [Postman](https://www.postman.com)
 
-## Utilities
+### Utilities
 
-- [7-Zip](https://www.7-zip.org/)
+- [7-Zip](https://www.7-zip.org)
 - [WinRAR](https://www.win-rar.com/download.html)
 - [WhatsApp](https://apps.microsoft.com/detail/9nksqgp7f2nh?hl=en-US&gl=BD)
 - [Canva](https://www.canva.com/download/windows/)
 - [PowerToys](https://github.com/microsoft/PowerToys)
 - [FxSound](https://github.com/fxsound2/fxsound-app)
-- [Cloudflare WARP](https://one.one.one.one/)
-- [Mister Download Manager](https://misterdownloadmanager.com/)
+- [Cloudflare WARP](https://one.one.one.one)
+- [Mister Download Manager](https://misterdownloadmanager.com)
 
-## Fonts
+### Fonts
 
 - [JetBrains Mono](https://www.jetbrains.com/lp/mono/)
 - [Fira Code](https://fonts.google.com/specimen/Fira+Code)
 - [Poppins](https://fonts.google.com/specimen/Poppins)
+
+### WSL Ubuntu 26.04 LTS Packages
+
+- [PHP-8.6](https://www.php.net/downloads.php?os=windows&osvariant=windows-wsl-ubuntu&version=8.6)
+- [Composer](https://getcomposer.org)
+- [Node.js](https://nodejs.org)
+- [Bun](https://bun.com)
+- [Redis Open Source](https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/apt/)
