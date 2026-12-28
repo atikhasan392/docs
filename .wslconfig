@@ -1,0 +1,11 @@
+[wsl2]
+networkingMode=mirrored
+guiApplications=false
+
+[experimental]
+bestEffortDnsParsing=true
+hostAddressLoopback=true
+sparseVhd=true
+
+[general]
+instanceIdleTimeout=-1
