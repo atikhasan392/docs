@@ -24,6 +24,7 @@
 - [Notepad++](https://notepad-plus-plus.org)
 - [WSL](https://learn.microsoft.com/en-us/windows/wsl/install)
 - [Postman](https://www.postman.com)
+- [Git](https://git-scm.com)
 
 ### Utilities
 
