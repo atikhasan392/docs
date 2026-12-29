@@ -255,7 +255,7 @@
             <p>Remove TXT file data to clear PowerShell history</p>
             <code>C:\Users\Core\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt</code>
             <p>Remove unused dependencies</p>
-            <code>sudo apt autoremove -y && sudo apt autoclean && sudo apt clean && sudo journalctl --vacuum-time=1d && sudo find /var/log -type f \( -name "*.gz" -o -name "*.[0-9]" -o -name "*.old" \) -delete && sudo find /var/log -type f -name "*.log" -exec truncate -s 0 {} + && sudo rm -rf /var/crash/* ~/.cache/* /tmp/*</code>
+            <code>sudo apt autoremove -y && sudo apt autoclean && sudo apt clean && sudo journalctl --vacuum-time=1d && sudo find /var/log -type f \( -name "*.gz" -o -name "*.[0-9]" -o -name "*.old" \) -delete && sudo rm -rf /var/crash/* "$HOME/.cache" && rm -f "$HOME/.bash_history"</code>
         </div>
 
         <script>
