@@ -230,7 +230,7 @@ git config --global fetch.prune true
 # 02. Generate One SSH Key
 mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
 
-ssh-keygen -t ed25519 -C "github-gitlab" -f "$HOME/.ssh/id_ed25519"
+ssh-keygen -t ed25519 -C "wsl2" -f "$HOME/.ssh/id_ed25519"
 
 
 # 03. Configure SSH
